@@ -1,0 +1,15 @@
+{
+  "name": "intentvault",
+  "version": "0.1.0",
+  "description": "Explore a codebase, ask questions about its behavior and review proposed fixes.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "validate": "node scripts/validate-artifact.mjs",
+    "start": "npm run build && node scripts/dev.mjs",
+    "test": "npm run build && npm run validate && node scripts/test-worker.mjs && node scripts/test-explanations.mjs && node --test scripts/test-dev.mjs"
+  }
+}

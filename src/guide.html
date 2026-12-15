@@ -1,0 +1,23 @@
+<dialog id="guide" aria-labelledby="guideTitle" aria-describedby="guideText">
+ <div id="guideSpot" aria-hidden="true"></div>
+ <div id="guideCard">
+  <div id="guideTop">
+   <div class="guidePicker">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>
+    <span id="guideCount">Workspace guide</span>
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    <select id="guideJump" hidden disabled aria-label="Jump to a guide step"></select>
+   </div>
+   <button id="guideSkip" hidden class="ghost" type="button">Skip tour</button>
+  </div>
+  <div id="guideTrack" aria-hidden="true"><div id="guideProgress"></div></div>
+  <div aria-live="polite" aria-atomic="true">
+   <h2 id="guideTitle"></h2>
+   <p id="guideText"></p>
+  </div>
+  <div id="guideActions">
+   <button id="guideBack" hidden type="button">Back</button>
+   <button id="guideNext" type="button" class="go" autofocus>Start tour</button>
+  </div>
+ </div>
+</dialog>

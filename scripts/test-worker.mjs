@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import worker from '../dist/server/index.js'
+import {memoryStore} from './memory-store.mjs'
+const env=memoryStore()
+const origin='https://test.example'
+export function run(path,options={},id='a'){
+ const headers=new Headers(options.headers)
+ if(id)headers.set('oai-authenticated-user-id',id)
+ if(!headers.has('Origin'))headers.set('Origin',origin)
+ return worker.fetch(new Request(origin+path,{...options,headers}),env)
+}
+const path='/api/workspace'
+const put=(data,headers={})=>run(path,{method:'PUT',headers:{'Content-Type':'application/json','X-IntentVault':'workspace-v1','If-None-Match':'*',...headers},body:JSON.stringify(data)},'test')
+const state={schema:2,projects:[],pending:[],activeId:''}
+assert.equal((await run(path,{},'')).status,401)
+const landing=await run('/',{},'')
+assert.equal(landing.status,200)
+assert.match(landing.headers.get('cache-control'),/no-store/)
+const body=await landing.text()
+assert.match(body,/href="\/signin-with-chatgpt\?return_to=%2Fworkspace%2Fgithub"/)
+assert.doesNotMatch(body,/%%|cloudState/)
+assert.match(body,/href="\/signin-with-chatgpt\?return_to=%2Fworkspace" target="_top">Sign in</)
+assert.match(body,/href="\/signup">Sign up</)
+const signup=await (await run('/signup',{},'')).text()
+assert.match(signup,/id="joinTitle">Create your private workspace/)
+assert.match(signup,/href="\/signin-with-chatgpt\?return_to=%2Fworkspace" target="_top" autofocus>Continue with ChatGPT/)
+const signedHome=await (await run('/')).text()
+assert.match(signedHome,/href="\/signout-with-chatgpt\?return_to=%2F"/)
+assert.doesNotMatch(signedHome,/id="join"|id="signUp"|%%/)
+assert.equal((await run('/signup')).headers.get('location'),'/workspace')
+const editor=await (await run('/workspace')).text()
+assert.match(editor,/id="guideOpen"/)
+assert.match(editor,/id="guideJump"/)
+assert.doesNotMatch(editor,/GUIDE_APP|GUIDE_CSS|GUIDE_DIALOG|DEMO_ACCOUNT/)
+console.log('PASS new and returning account routes and bundled guide')
+assert.match(await (await run('/')).text(),/href="\/workspace"/)
+assert.match(await (await run('/demo',{},'')).text(),/Demo changes disappear/)
+for(const route of ['/workspace','/workspace/github']){
+ const res=await run(route,{},'')
+ assert.equal(res.status,302)
+ assert.equal(res.headers.get('Location'),'/signin-with-chatgpt?return_to='+encodeURIComponent(route))
+ assert.equal((await run(route)).status,200)
+}
+assert.equal((await run('/api/health',{},'')).status,401)
+assert.equal((await run(path,{method:'PUT'},'')).status,401)
+assert.equal((await run('/IntentVault-session.js')).status,404)
+assert.equal((await put(state,{Origin:'https://other.example'})).status,403)
+assert.equal((await put({})).status,400)
+assert.equal((await put(state)).status,200)
+assert.equal((await put(state)).status,412)
+assert.deepEqual(await (await run(path,{},'test')).json(),state)
+assert.equal(await (await run(path,{},'b')).json(),null)
+assert.equal((await run('/api/health')).status,200)
+console.log('PASS authentication, account isolation, same-origin enforcement, conditional writes, health and validation')
+
+const privateData={...state,activeId:'repo',projects:[['repo',{name:'Private repo',files:[{path:'test.py',text:'private data'}],chat:['private question']}]]}
+const writeAs=(account,value)=>run(path,{method:'PUT',headers:{'Content-Type':'application/json','X-IntentVault':'workspace-v1','If-None-Match':'*'},body:JSON.stringify(value)},account)
+assert.equal((await writeAs('alice',privateData)).status,200)
+assert.equal(await (await run(path+'?id=alice',{},'bob')).json(),null)
+assert.equal((await writeAs('bob',state)).status,200)
+assert.deepEqual(await (await run(path,{},'alice')).json(),privateData)
+assert.deepEqual(await (await run(path,{},'bob')).json(),state)
+for(const route of ['/','/demo','/workspace'])assert.doesNotMatch(await (await run(route,{},'bob')).text(),/private question/)
+console.log('PASS public homepage, guest demo, sign-in routes, private account reads and writes')
+
+assert.equal((await run('/workspace?tour=1',{},'')).headers.get('Location'),'/signin-with-chatgpt?return_to=%2Fworkspace%3Ftour%3D1')
+const writeRevision=(revision,data=state,extra={})=>run(path,{
+ method:'PUT',headers:{'Content-Type':'application/json','X-IntentVault':'workspace-v1',...(revision?{'X-IntentVault-Revision':revision}:{}),...extra},
+ body:JSON.stringify(data)
+},'revision-check')
+assert.equal((await writeRevision(null)).status,428)
+assert.equal((await writeRevision('bad')).status,428)
+const created=await writeRevision('*')
+assert.equal(created.status,200)
+const original=created.headers.get('X-IntentVault-Revision')
+assert.ok(original)
+assert.equal((await run(path,{},'revision-check')).headers.get('X-IntentVault-Revision'),original)
+const started={...state,onboarding:'github',tourStarted:true}
+const updated=await writeRevision(original,started)
+assert.equal(updated.status,200)
+assert.equal((await writeRevision(original)).status,412)
+assert.equal((await writeRevision('*')).status,412)
+assert.deepEqual(await (await run(path,{},'revision-check')).json(),started)
+const weak='W/'+updated.headers.get('etag')
+assert.equal((await writeRevision(null,started,{'If-Match':weak})).status,200)
+console.log('PASS conditional cloud saves, stale updates, legacy weak tags and signed-out tour link')

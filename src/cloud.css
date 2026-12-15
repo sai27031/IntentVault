@@ -1,0 +1,18 @@
+a.brand{color:inherit;text-decoration:none}
+#settings summary{cursor:pointer;padding:12px 0;color:var(--accent)}
+#cloudOpen.demo{color:var(--accent)}
+#cloudOpen{font-size:13px;padding:7px 11px;white-space:nowrap;color:var(--good);background:var(--panel);flex:none}
+#cloudOpen.alert{color:var(--warn)}
+#cloudPanel .row{flex-wrap:wrap;gap:8px;justify-content:flex-start}
+#cloudPanel .row:first-child{justify-content:space-between}
+#cloudHealth{background:var(--sheet);padding:14px;border:1px solid var(--edge);border-radius:10px;margin:12px 0;line-height:1.6;font-size:14px}
+#cloudMessage{color:var(--warn);overflow-wrap:anywhere}
+#cloudPanel a{color:var(--accent)}
+#cloudPanel button{font-size:14px}
+#cloudPanel,#settings{max-height:90vh;overflow:auto}
+#macCode{width:100%;box-sizing:border-box;margin:10px 0}
+#cloudPanel h3{margin:20px 0 0}
+#syncText{display:none}
+#libraryBar{gap:8px}
+#cloudPanel h2{margin:0}
+@media(max-width:680px){#cloudOpen{padding:6px 8px;font-size:12px}.projectChoice{max-width:48vw}}

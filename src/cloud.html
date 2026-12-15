@@ -1,0 +1,11 @@
+<dialog id=cloudPanel aria-labelledby=cloudTitle>
+ <div class=row><h2 id=cloudTitle>Private workspace</h2><button id=cloudClose>Close</button></div>
+ <p>Projects, source code, drafts and chat are saved to your signed-in account. Import only code you have permission to store here.</p>
+ <div id=cloudHealth role=status></div>
+ <div class=row><button id=cloudCheck>Check service</button><button id=cloudRetry>Save now</button><button id=cloudReload>Reload saved copy</button></div>
+ <h3>Move projects</h3>
+ <p>In the Mac app, open Project details and choose Export workspace. Import that JSON file here to add copies of your projects. Keep backups private.</p>
+ <input type=file accept=".json,application/json" id=cloudFile hidden>
+ <div class=row><button id=cloudImport>Import workspace</button><button id=cloudExport>Export workspace</button></div>
+ <p id=cloudMessage role=status></p><a href="/signout-with-chatgpt?return_to=%2F" target=_top>Sign out</a>
+</dialog>

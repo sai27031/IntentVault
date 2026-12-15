@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IntentVault · Explore your codebase</title>
+<meta name="description" content="Explore a GitHub repository, trace functions, and keep your notes and questions together in a private workspace.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#080911;--text:#f7f7ff;--sub:#b5b7cd;--border:#ffffff20;--accent:#bdadff;--glass:#10111f;--plate:#ffffff08;--ink:#e0deef;--mint:#67debb;--warm:#ffca8a;--blue:#92c4ff}
+:root.light{color-scheme:light;--bg:#f8f9ff;--text:#15142b;--sub:#555970;--border:#17124326;--accent:#6040dc;--glass:white;--plate:#38267a08;--ink:#322951;--mint:#03775c;--warm:#99450e;--blue:#225db8}
+body{font:1rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);margin:0}
+a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button{border:none;background:none;padding:0}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+nav,footer,.row,.logo,.btn{display:flex;align-items:center}
+nav,footer{max-width:1200px;margin:auto;padding:22px 4%;gap:30px}
+nav{height:84px}
+.logo{font-weight:670;letter-spacing:-.045em;font-size:1.36rem;gap:9px;margin-right:auto}
+.logo svg{width:33px}
+.link{font-size:.94rem;color:var(--sub)}
+.link:hover,summary:hover{color:var(--accent)}
+.btn{justify-content:center;font-size:1rem;font-weight:570;border-radius:11px;padding:13px 22px;gap:10px;border:1px solid var(--border);background:var(--plate);transition:transform .2s,background-color .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--accent)}
+nav .btn{font-size:.94rem;padding:9px 16px}
+.primary{color:white;background:linear-gradient(175deg,#896afc,#6643df);border-color:#b39aff8c;box-shadow:inset 0 1px #ffffff30,0 5px 24px #6030fa38}
+#theme{display:grid;place-items:center;width:28px;height:35px;color:var(--sub)}
+.light #sun,:root:not(.light) #moon{display:none}
+.hero{text-align:center;padding:clamp(56px,8vh,104px) 20px 60px;position:relative}
+h1{font-size:clamp(3.3rem,6.7vw,6.7rem);line-height:1.04;font-weight:650;letter-spacing:-.042em;word-spacing:.03em;margin:0 auto;text-wrap:balance}
+h1 span{background:linear-gradient(110deg,#d1c6ff 0%,#a18aff 52%,#84aeff);color:transparent;background-clip:text;padding-right:.07em}
+.light h1 span{background-image:linear-gradient(110deg,#7757df,#5437cf,#3654c3)}
+.hero p{font-size:clamp(1.1rem,1.45vw,1.32rem);max-width:570px;margin:23px auto 31px;color:var(--sub);text-wrap:balance}
+.row{justify-content:center;gap:14px}
+main{isolation:isolate;position:relative}
+#traces{position:absolute;z-index:-1;inset:0 0 auto;width:100%;height:690px;pointer-events:none;background:radial-gradient(ellipse 53% 55% at 50% 59%,#6643eb30,transparent)}
+.light #traces{opacity:.64}
+#example{width:min(1030px,92%);margin:auto;border:1px solid var(--border);border-radius:18px;background:var(--glass);box-shadow:0 0 0 7px #9980ff10,0 24px 75px #0002;overflow:hidden}
+.bar{display:flex;gap:10px;align-items:center;padding:15px 23px;border-bottom:1px solid var(--border);color:var(--sub);font-size:.9rem;background:var(--plate)}
+.bar strong{color:var(--text);font-weight:530}.bar span:last-child{margin-left:auto;font-size:.85rem}
+.exampleBody{display:grid;grid-template-columns:1.08fr 1fr}
+.code{padding:24px 0;border-right:1px solid var(--border);font:clamp(.875rem,1.2vw,1rem)/1.85 ui-monospace,Menlo,monospace;color:var(--ink);overflow-x:auto}
+.line{white-space:pre;border-left:3px solid transparent;padding-right:20px;min-width:max-content}
+.line::before{content:attr(data-number);width:2.8em;display:inline-block;text-align:right;margin-right:1.5em;color:var(--sub);opacity:.65}
+.line.on{background:#9376ff1e;border-color:#957dff}
+b,i,em{font-weight:500;font-style:normal}b{color:var(--accent)}i{color:var(--blue)}em{color:var(--warm)}
+.qa{padding:28px 32px;align-self:center}.qa h2{display:flex;align-items:center;gap:10px;font-size:1.15rem;letter-spacing:-.025em;margin:0 0 18px}
+.qa h2 svg{color:var(--accent)}
+.qa button{display:block;text-align:left;color:var(--sub);padding:10px 14px;width:100%;border-radius:9px;border:1px solid var(--border);margin:8px 0;font-size:.96rem}
+.qa button:hover,.qa button[aria-pressed=true]{color:var(--text);background:#9376ff16;border-color:#957dffa6}
+#answer{margin:20px 0 8px;color:var(--ink);min-height:4.65em}
+#ref{color:var(--mint);font: .875rem ui-monospace,Menlo,monospace}
+#faq{max-width:810px;margin:88px auto;padding:0 6%}
+#faq h2{font-size:2.1rem;letter-spacing:-.045em}
+details{border-top:1px solid var(--border)}
+summary{font-size:1.1rem;cursor:pointer;padding:17px 0;font-weight:550}
+details p{margin:0 0 24px;color:var(--sub)}
+footer{border-top:1px solid var(--border);padding-block:30px}
+@media(max-width:760px){
+ nav,footer{gap:14px}.link{display:none}.logo{font-size:1.15rem;gap:6px}.logo svg{width:26px}nav .btn{font-size:.875rem;padding:8px 11px}
+ nav{height:70px}.hero{padding:42px 15px 48px}.hero p{max-width:440px}.hero .btn{font-size:.94rem;padding:12px 15px}
+ .hero h1{max-width:530px;font-size:clamp(3.05rem,11.5vw,4rem)}
+ #traces{opacity:.55}.exampleBody{display:flex;flex-direction:column-reverse}.qa{padding:22px;width:100%}.code{border-right:none;border-top:1px solid var(--border);font-size:.875rem}
+ .bar{padding:13px 16px;gap:7px}.line::before{width:1.9em;margin-right:1em}#faq{margin:60px auto}
+}
+@media(max-width:440px){.row{flex-direction:column;gap:10px}.hero .btn{width:90%;max-width:315px}.bar span:last-child{display:none}nav{gap:8px}.logo{font-size:1.08rem}footer .btn{font-size:.875rem;padding:9px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}::view-transition-group(root){animation-duration:.35s}}
+#accountActions{display:flex;align-items:center;gap:22px;white-space:nowrap}
+#accountActions a{font-size:.96rem;font-weight:550}
+#accountActions a:not(.btn):hover,#join a:not(.btn):hover{color:var(--accent)}
+#join{box-sizing:border-box;border:1px solid var(--border);background:var(--glass);color:var(--text);width:min(440px,calc(100vw - 28px));padding:32px;margin:auto;border-radius:20px;box-shadow:0 25px 110px #0006}
+#join::backdrop{background:rgba(3,5,16,.69);backdrop-filter:blur(6px)}
+#join h2{font-size:1.8rem;line-height:1.16;letter-spacing:-.04em;margin:24px 0 12px}
+#join p{margin:0 0 24px;color:var(--sub)}
+#join .btn{width:100%;margin:0 0 16px}
+#join .existing{font-size:.95rem;text-align:center;margin:0}
+#join .existing a{color:var(--accent);font-weight:580}
+#joinClose{display:grid;place-items:center;background:var(--plate);border-radius:50%;width:34px;height:34px}
+#joinClose:hover{background:var(--border)}
+#join .logo svg{width:30px}
+@media(max-width:580px){
+ #accountActions{gap:13px}#accountActions a{font-size:.9rem}#accountActions .btn{padding:8px 13px}
+ #join{padding:24px}
+}
+@media(max-width:430px){
+ #accountActions .openPrefix{display:none}
+ #accountActions .btn>span::first-letter{text-transform:uppercase}
+}
+@media(max-width:380px){
+ nav{padding-inline:9px;gap:5px}nav .logo{font-size:1rem;gap:3px}nav .logo svg{width:21px}
+ #accountActions{gap:9px}#accountActions a{font-size:.875rem}#accountActions .btn{padding:7px 9px}
+}
+</style></head>
+<body>
+<script>try{document.documentElement.classList.toggle('light',localStorage.getItem('iv-theme')==='light')}catch{}</script>
+<nav aria-label="Main">
+<a href="/" class="logo">%%LOGO%%IntentVault</a>
+<a href="#example" class="link">Example</a><a href="#faq" class="link">FAQ</a>
+<button id="theme" aria-label="Toggle color theme"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round"><path id="sun" d="M16 12a4 4 0 1 0-8 0 4 4 0 0 0 8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1"/><path id="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg></button>
+<div id="accountActions">%%ACCOUNT%%</div>
+</nav>
+<!--JOIN_START-->
+<dialog id="join" aria-labelledby="joinTitle" aria-describedby="joinText">
+ <div class="row">
+  <span class="logo">%%LOGO%%IntentVault</span>
+  <a id="joinClose" href="/" aria-label="Close sign up"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M6 18 18 6"/></svg></a>
+ </div>
+ <h2 id="joinTitle">Create your private workspace</h2>
+ <p id="joinText">Sign up for IntentVault with a new or existing ChatGPT account. We’ll save your projects and questions here and walk you through your first project.</p>
+ <a class="btn primary" href="%%APP%%" target="_top" autofocus>Continue with ChatGPT</a>
+ <p class="existing">Already use IntentVault? <a href="%%APP%%" target="_top">Sign in</a></p>
+</dialog>
+<script>
+const join=document.getElementById('join'),signUp=document.getElementById('signUp');
+if(location.pathname==='/signup')join.showModal();
+signUp.onclick=e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();join.showModal()
+};
+document.getElementById('joinClose').onclick=e=>{e.preventDefault();join.close()};
+join.onclose=()=>{
+ if(location.pathname==='/signup')history.replaceState(null,'','/');
+ signUp.focus()
+};
+</script>
+<!--JOIN_END-->
+<main>
+<svg id="traces" aria-hidden="true" viewBox="0 0 1440 690" preserveAspectRatio="none"><defs>
+<linearGradient id="wave"><stop stop-color="#9276ff" stop-opacity=".85"/><stop offset=".48" stop-color="#835cff" stop-opacity=".5"/><stop offset="1" stop-color="#6c60ff" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<section class="hero">
+<h1>Ask your <span>codebase.</span></h1>
+<p>Explore a GitHub repository, trace how functions work, and jump straight to the lines behind each answer.</p>
+<div class="row"><a href="%%GITHUB%%" target="_top" class="btn primary">%%GITICON%%Add GitHub repository</a><a class="btn" href="/demo">Try live demo</a></div>
+</section>
+<section id="example" aria-label="Interactive code example">
+<div class="bar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3 M3 18a3 3 0 0 1 3-3h13M8 7h6"/></svg>Sample shop <span>/</span> <strong>orders.py</strong><span>Interactive example</span></div>
+<div class="exampleBody">
+<div class="code" aria-label="Python example">
+<div class="line"><b>def</b> <i>checkout</i>(items):</div>
+<div class="line">    <b>if not</b> items:</div>
+<div class="line">        <b>return</b> <em>0</em></div>
+<div class="line">    subtotal = <i>total</i>(items)</div>
+<div class="line">    <b>return</b> <i>apply_discount</i>(subtotal)</div>
+<div class="line"> </div>
+<div class="line"><b>def</b> <i>apply_discount</i>(amount):</div>
+<div class="line">    <b>if</b> amount &gt;= <em>5000</em>:</div>
+<div class="line">        <b>return</b> amount * <em>90</em> // <em>100</em></div>
+<div class="line">    <b>return</b> amount</div>
+</div>
+<div class="qa">
+<h2><svg width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.7" viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q10 12 10 3ZM19 2v6M16 5h6"/></svg>Ask IntentVault</h2>
+<button>When does the discount apply?</button><button>What if the cart is empty?</button><button>Where is the subtotal calculated?</button>
+<div aria-live="polite"><p id="answer"></p><span id="ref"></span></div>
+</div></div>
+</section>
+<section id="faq"><h2>Getting started</h2>
+<details><summary>Can I try it without an account?</summary><p>Yes. Open the live demo to explore a sample project and search the code. Demo changes disappear on refresh. Sign in with ChatGPT to keep your own projects.</p></details>
+<details><summary>How do I get a guided tour?</summary><p>When you first sign up, choose Start tour in the welcome popup. Use Next and Back to follow the highlighted controls. After starting, you can skip the remaining steps and replay them from Guide at any time.</p></details>
+<details><summary>Who can see my workspace?</summary><p>Each signed-in account has its own workspace. Sharing the homepage link gives others access to the demo and their own projects. Your source code, questions and drafts stay in your account. Only import code you have permission to store here.</p></details>
+<details><summary>How do I add a project?</summary><p>Choose Add GitHub repository and enter a public repository URL. Review the files before importing. You can also paste code or select files in your workspace. The current storage limit is 12 MiB per account, including history.</p></details>
+<details><summary>Which tools run in the browser?</summary><p>Search across files, inspect functions, review supported quick fixes and run JavaScript checks directly on the website. Generative AI, embedding search, agent workflows and Python execution require an optional local connection.</p></details>
+</section></main>
+<footer><a href="/" class="logo">%%LOGO%%IntentVault</a><a href="%%APP%%" class="btn" target="_top">Open workspace</a></footer>
+<script>
+const svg=document.querySelector('#traces');
+for(let side=0;side<2;side++)for(let n=0;n<36;n++){
+ const path=document.createElementNS(svg.namespaceURI,'path');
+ const offset=side?65:0;
+ path.setAttribute('d','M-10 '+(85+offset+n*9)+' C190 '+(120+offset+n*10)+' 180 '+(565-n*5)+' 570 '+(441+n*4));
+ if(side)path.setAttribute('transform','translate(1440 0) scale(-1 1)');
+ path.setAttribute('stroke','url(#wave)');path.setAttribute('stroke-width','.82');path.setAttribute('fill','none');svg.append(path)
+}
+const cases=[
+ [8,10,'Orders of 5,000 cents or more get 10% off. The calculation rounds down to whole cents. Smaller orders keep their original price.'],
+ [2,3,'An empty cart returns 0 immediately. Checkout skips both the subtotal and the discount calculation.'],
+ [4,5,'Checkout calls total(items) and stores the result in subtotal. It then passes that value to apply_discount.']
+];
+const prompts=document.querySelectorAll('.qa button');
+function choose(i){
+ const [start,end,answer]=cases[i];
+ prompts.forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j));
+ document.querySelector('#answer').textContent=answer;
+ document.querySelector('#ref').textContent='orders.py · Lines '+start+'–'+end;
+ document.querySelectorAll('.line').forEach((line,j)=>{line.dataset.number=j+1;line.classList.toggle('on',j+1>=start&&j+1<=end)})
+}
+prompts.forEach((btn,i)=>btn.onclick=()=>choose(i));choose(0);
+document.querySelector('#theme').onclick=()=>{
+ function flip(){const light=document.documentElement.classList.toggle('light');try{localStorage.setItem('iv-theme',light?'light':'dark')}catch{}}
+ if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(flip);else flip()
+};
+</script>
+</body></html>
